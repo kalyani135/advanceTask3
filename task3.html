@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Advanced Interactive Responsive Site</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      margin: 0;
+      line-height: 1.6;
+    }
+
+    header {
+      background: #333;
+      color: white;
+      padding: 1rem;
+      text-align: center;
+    }
+
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      background: #444;
+    }
+
+    nav a {
+      color: white;
+      padding: 1rem;
+      text-decoration: none;
+    }
+
+    nav a:hover {
+      background: #222;
+    }
+
+    .container {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 1rem;
+      padding: 1rem;
+    }
+
+    .sidebar {
+      background: #f4f4f4;
+      padding: 1rem;
+    }
+
+    .content {
+      background: #e2e2e2;
+      padding: 1rem;
+    }
+
+    section {
+      margin-top: 2rem;
+    }
+
+    h2 {
+      margin-top: 0;
+    }
+
+    button {
+      padding: 0.5rem 1rem;
+      margin-top: 1rem;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #555;
+      color: white;
+    }
+
+    input[type="text"] {
+      padding: 0.5rem;
+      width: 200px;
+    }
+
+    /* Media Queries */
+    @media (max-width: 768px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+
+      nav {
+        flex-direction: column;
+      }
+
+      header {
+        font-size: 1.2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>My Interactive Responsive Website</h1>
+  </header>
+
+  <nav>
+    <a href="#quiz">Quiz</a>
+    <a href="#carousel">Carousel</a>
+    <a href="#joke">Joke</a>
+    <a href="#weather">Weather</a>
+  </nav>
+
+  <div class="container">
+    <div class="sidebar">
+      <p><strong>Sidebar</strong> content for navigation, ads, or info goes here.</p>
+    </div>
+    <div class="content">
+
+      <!-- QUIZ SECTION -->
+      <section id="quiz">
+        <h2>🧠 Interactive Quiz</h2>
+        <p id="question">Loading question...</p>
+        <div id="options"></div>
+        <button onclick="nextQuestion()">Next</button>
+      </section>
+
+      <!-- CAROUSEL SECTION -->
+      <section id="carousel">
+        <h2>🎞️ Image Carousel</h2>
+        <img id="slide" src="/home/rgukt/Downloads/WhatsApp Image 2025-08-12 at 8.19.17 PM.jpeg" width="400" height="200" />
+        <br />
+        <button onclick="prevImage()">Previous</button>
+        <button onclick="nextImage()">Next</button>
+      </section>
+
+      <!-- JOKE API SECTION -->
+      <section id="joke">
+        <h2>😂 Random Joke</h2>
+        <p id="jokeText">Loading joke...</p>
+        <button onclick="loadJoke()">Get Another Joke</button>
+      </section>
+
+      <!-- WEATHER API SECTION -->
+      <section id="weather">
+        <h2>☁️ Weather Info</h2>
+        <input type="text" id="city" placeholder="Enter city name" />
+        <button onclick="getWeather()">Get Weather</button>
+        <p id="weatherResult">Weather info will show here...</p>
+      </section>
+
+    </div>
+  </div>
+
+  <!-- JAVASCRIPT SECTION -->
+  <script>
+    // Quiz Script
+    const quizData = [
+      {
+        question: "What is the capital of India?",
+        options: ["Delhi", "Mumbai", "Kolkata", "Chennai"],
+        answer: "Delhi"
+      },
+      {
+        question: "HTML stands for?",
+        options: ["HyperText Markup Language", "HighText Machine Language", "HyperLoop Markup Language", "None"],
+        answer: "HyperText Markup Language"
+      }
+    ];
+
+    let current = 0;
+
+    function loadQuestion() {
+      const q = quizData[current];
+      document.getElementById("question").textContent = q.question;
+      const opts = document.getElementById("options");
+      opts.innerHTML = "";
+      q.options.forEach(opt => {
+        const btn = document.createElement("button");
+        btn.textContent = opt;
+        btn.onclick = () => {
+          alert(opt === q.answer ? "✅ Correct!" : "❌ Wrong!");
+        };
+        opts.appendChild(btn);
+      });
+    }
+
+    function nextQuestion() {
+      current = (current + 1) % quizData.length;
+      loadQuestion();
+    }
+
+    loadQuestion();
+
+    // Carousel Script
+    const images = [
+      "/home/rgukt/Downloads/WhatsApp Image 2025-08-12 at 8.19.17 PM.jpeg",
+      "/home/rgukt/Downloads/WhatsApp Image 2025-08-12 at 8.30.02 PM.jpeg",
+      "/home/rgukt/Downloads/WhatsApp Image 2025-08-12 at 5.41.51 PM.jpeg"
+    ];
+    let index = 0;
+
+    function showImage() {
+      document.getElementById("slide").src = images[index];
+    }
+
+    function nextImage() {
+      index = (index + 1) % images.length;
+      showImage();
+    }
+
+    function prevImage() {
+      index = (index - 1 + images.length) % images.length;
+      showImage();
+    }
+
+    // Joke API
+    async function loadJoke() {
+      try {
+        const res = await fetch("https://official-joke-api.appspot.com/random_joke");
+        const data = await res.json();
+        document.getElementById("jokeText").textContent = `${data.setup} — ${data.punchline}`;
+      } catch {
+        document.getElementById("jokeText").textContent = "Failed to load joke.";
+      }
+    }
+
+    loadJoke();
+
+    // Weather API
+    async function getWeather() {
+      const city = document.getElementById("city").value;
+      const apiKey = "62ff3313c0def1d2cad67021061fd18d"; // Replace with your real API key from https://openweathermap.org/
+      if (!city) return alert("Please enter a city");
+
+      try {
+        const res = await fetch(`https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apiKey}&units=metric`);
+        const data = await res.json();
+        if (data.cod === 200) {
+          document.getElementById("weatherResult").textContent = `${data.name}: ${data.weather[0].description}, ${data.main.temp}°C`;
+        } else {
+          document.getElementById("weatherResult").textContent = "City not found!";
+        }
+      } catch {
+        document.getElementById("weatherResult").textContent = "Error fetching weather.";
+      }
+    }
+  </script>
+
+</body>
+</html>
